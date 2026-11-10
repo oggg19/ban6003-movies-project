@@ -6,4 +6,6 @@ scikit-learn
 nbconvert
 ipykernel
 python-dotenv
+SQLAlchemy
+psycopg2-binary
 setuptools<81
