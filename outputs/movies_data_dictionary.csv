@@ -1,0 +1,33 @@
+column_name,data_type,description,source,transformation_or_derivation,notes_or_concerns
+movieId,int64,MovieLens movie identifier.,movies_metadata.csv,Retained as the ABT key; one row per movieId.,"Required, unique key."
+tmdbId,int64,The Movie Database identifier.,movies_metadata.csv,Retained as the credits and keywords join key.,Required for curated enrichment; expected unique in this curated catalog.
+imdb_id,str,IMDb title identifier.,movies_metadata.csv,Retained without transformation.,External identifier; not used as a model feature.
+title,str,Movie title in the catalog.,movies_metadata.csv,Retained without transformation.,Titles can vary by source or release.
+original_title,str,Title in the movie's original language.,movies_metadata.csv,Retained without transformation.,May differ from the displayed title.
+original_language,str,Language code for the original movie.,movies_metadata.csv,Retained as a categorical pre-release feature.,Missing values are imputed to the training-set mode in the model.
+release_date,str,Catalog release date.,movies_metadata.csv,Retained as supplied; release_year is separately available.,Date parsing and source coverage may be imperfect; not used directly in the model.
+runtime,float64,Movie runtime in minutes.,movies_metadata.csv,Retained as a numeric pre-release feature.,Missing values are median-imputed using training data; nonpositive values need review.
+budget,int64,Reported production budget.,movies_metadata.csv,Retained as supplied.,Zero or missing values may mean unknown; excluded from this model.
+revenue,float64,Reported gross revenue.,movies_metadata.csv,Retained as supplied.,Post-release and potentially missing-like; excluded from the model to prevent leakage.
+popularity,float64,Source-reported popularity score.,movies_metadata.csv,Retained as supplied.,Timing may be post-release; excluded from the model to prevent leakage.
+vote_average,float64,Source-reported average vote.,movies_metadata.csv,Retained as supplied.,Post-release outcome-like field; excluded from the model to prevent leakage.
+vote_count,float64,Number of source-reported votes.,movies_metadata.csv,Retained as supplied.,Post-release outcome-like field; excluded from the model to prevent leakage.
+genres,str,Source genre field in its original serialized representation.,movies_metadata.csv,Retained for traceability.,Use normalized genres_list/primary_genre for analysis; not used directly in the model.
+production_companies,str,Source production-company field in serialized representation.,movies_metadata.csv,Retained as supplied.,Not used in the initial model.
+production_countries,str,Source production-country field in serialized representation.,movies_metadata.csv,Retained as supplied.,Not used in the initial model.
+adult,bool,Source indicator for adult content.,movies_metadata.csv,Retained as a categorical pre-release feature.,Missing values are imputed to the training-set mode in the model.
+status,str,Catalog release/status label.,movies_metadata.csv,Retained as supplied.,May encode information recorded after release; excluded from the model.
+genres_list,str,Pipe-delimited genre names.,movies_metadata.csv,Parsed from the source genres field.,Retained for future analysis; primary_genre is used in this initial model.
+primary_genre,str,First listed genre for the movie.,movies_metadata.csv,Derived from the parsed genres list.,Used as a categorical pre-release feature; single genre simplifies multi-genre movies.
+release_year,int64,Calendar year of release.,movies_metadata.csv,Derived from release_date.,Used as a numeric pre-release feature; records with unavailable dates are imputed.
+user_rating_mean,float64,Mean MovieLens rating for the movie.,ratings.csv,Mean rating aggregated by movieId.,Post-release outcome summary; excluded from features.
+user_rating_count,float64,Number of MovieLens rating events for the movie.,ratings.csv,Count aggregated by movieId.,Used to determine target eligibility only; excluded from features.
+user_rating_std,float64,Standard deviation of MovieLens ratings for the movie.,ratings.csv,Standard deviation aggregated by movieId.,Post-release outcome summary; missing when insufficient ratings; excluded from features.
+first_rating_date,datetime64[us],Date/time of the first observed rating event.,ratings.csv,Minimum rating_datetime aggregated by movieId.,Post-release event information; excluded from features.
+last_rating_date,datetime64[us],Date/time of the last observed rating event.,ratings.csv,Maximum rating_datetime aggregated by movieId.,Post-release event information; excluded from features.
+director,str,Curated director name.,credits_curated.csv,Left-joined to movies on tmdbId.,May be missing; not used in the initial model.
+top_cast,str,Pipe-delimited names of selected cast members.,credits_curated.csv,Left-joined to movies on tmdbId.,"Curated subset, not complete cast; not used in the initial model."
+keywords_list,str,Pipe-delimited curated movie keywords.,keywords_curated.csv,Left-joined to movies on tmdbId.,May be missing or incomplete; not used in the initial model.
+has_revenue,Int64,Indicator that reported revenue is greater than zero.,movies_metadata.csv,"Derived as 1 when revenue > 0, otherwise 0; nullable integer type.",A descriptive convenience only; revenue is post-release and not a model feature.
+rating_target_eligible,bool,Indicator that a movie has at least 20 rating events.,ratings.csv,Derived from user_rating_count >= 20.,The threshold limits very sparse target estimates; does not imply representativeness.
+high_user_rating,Int64,Binary outcome: mean MovieLens rating >= 3.75 among eligible movies.,ratings.csv,Derived from user_rating_mean >= 3.75 only when rating_target_eligible is true.,"Nullable target; movies with fewer than 20 ratings remain missing, not class 0."
